@@ -57,6 +57,20 @@ Production requirements:
 - Concurrent execution testing.
 - HTTP response handling.
 
+## Project Screenshots
+
+### Workflow Overview
+![Workflow](Screenshots/01-workflow.png)
+
+### Successful Sale Registration
+![Successful Sale](Screenshots/02-successful-sale.png)
+
+### Duplicate Prevention
+![Duplicate Prevention](Screenshots/03-duplicate-prevention.png)
+
+### Airtable Results
+![Airtable Results](Screenshots/04-airtable-results.png)
+
 ## Author
 Luis G.
 Automation Portfolio - Project 01
