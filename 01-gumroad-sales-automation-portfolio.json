@@ -1,0 +1,402 @@
+{
+  "name": "Gumroad to Airtable",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "877b7d70-b92a-4209-9292-7c86ec344774",
+              "leftValue": "={{ $json.sale_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "de647a82-b291-43f7-a59e-5ad3d489ec51",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "0c78fc67-5909-4449-aeca-3f3f116f8654",
+              "leftValue": "={{ $json.amount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "48c1b200-ad2e-436f-9b1b-da4f33828329",
+              "leftValue": "={{ DateTime.fromISO($json.sale_date).isValid && /^\\d{4}-\\d{2}-\\d{2}$/.test($json.sale_date) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "2d86c3a6-29e9-4181-be64-b80c53904570",
+              "leftValue": "={{ $json.product_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        432,
+        208
+      ],
+      "id": "25bc854d-1d2c-486c-bc44-eb2c8a72dc82",
+      "name": "Validate Sale"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gumroad-sales",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        208
+      ],
+      "id": "59b5cd27-c58b-4d99-ae53-269452f4fca1",
+      "name": "Receive Sale",
+      "webhookId": "e457f1eb-03e2-4279-bfdb-9ffb381abd1e"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bfd04430-882d-48b5-afe2-f017536ab3ca",
+              "name": "sale_id",
+              "value": "={{ $json.body.sale_id }}",
+              "type": "string"
+            },
+            {
+              "id": "f961b213-6e12-4ec9-bf16-25d6ed848309",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "5c7b1435-4995-4515-a920-175272bdd64f",
+              "name": "sale_date",
+              "value": "={{ $json.body.sale_date }}",
+              "type": "string"
+            },
+            {
+              "id": "3d3fc2b4-73eb-40db-aa6e-00bcddf5618b",
+              "name": "amount",
+              "value": "={{ $json.body.amount }}",
+              "type": "number"
+            },
+            {
+              "id": "4f956017-6813-4ce6-8fb4-a0f20d281196",
+              "name": "product_id",
+              "value": "={{ $json.body.product_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        208,
+        208
+      ],
+      "id": "5aac4666-1bc2-43d0-bcf2-ae04935c2762",
+      "name": "Normalize Sale"
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "REPLACE_WITH_AIRTABLE_BASE_ID",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "REPLACE_WITH_AIRTABLE_TABLE_ID",
+          "mode": "id"
+        },
+        "filterByFormula": "={Sale ID} = '{{ $json.sale_id }}'",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        208
+      ],
+      "id": "ad91d048-ee46-468e-ba3f-20a7d2f03e7c",
+      "name": "Find Existing Sale",
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b4de4a20-a2c6-4897-825c-665b68b80b53",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        880,
+        208
+      ],
+      "id": "d406f1fa-4520-4b1a-934c-e94d664ac50b",
+      "name": "Sale Already Exists?"
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "REPLACE_WITH_AIRTABLE_BASE_ID",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "REPLACE_WITH_AIRTABLE_TABLE_ID",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sale ID": "={{ $('Normalize Sale').first().json.sale_id }}",
+            "Email": "={{ $('Normalize Sale').first().json.email }}",
+            "Sale Date": "={{ $('Normalize Sale').first().json.sale_date }}",
+            "Amount": "={{ $('Normalize Sale').first().json.amount }}",
+            "Product ID": "={{ $('Normalize Sale').first().json.product_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sale ID",
+              "displayName": "Sale ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sale Date",
+              "displayName": "Sale Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Product ID",
+              "displayName": "Product ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        208
+      ],
+      "id": "99d59064-5a9a-4e79-bf35-c6109641deb3",
+      "name": "Register Sale"
+    },
+    {
+      "parameters": {
+        "errorMessage": "=VALIDATION_ERROR: Invalid sale data. Sale ID: {{ $json.sale_id || 'MISSING' }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        704,
+        352
+      ],
+      "id": "84c0f8f7-093b-496b-a660-9e46e532d620",
+      "name": "Reject Invalid Sale"
+    },
+    {
+      "parameters": {
+        "content": "## Gumroad Sales Automation\n**Project 01 | Portfolio | Version 1.0**\n\n### Purpose\nAutomate sales registration in Airtable and reduce manual data entry.\n\n### Features\n- Webhook-based data reception.\n- Dynamic data mapping.\n- Sales data validation.\n- Basic duplicate prevention.\n- Error handling and retry logic.\n\n### Tools\nn8n | Airtable | PowerShell | JSON | HTTP\n\n### Status\nFunctional prototype tested with simulated sales.\nProduction integration and security pending.",
+        "height": 400,
+        "width": 528
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -208
+      ],
+      "id": "9efff51d-e841-48fb-b86e-a966e45b6812",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Validate Sale": {
+      "main": [
+        [
+          {
+            "node": "Find Existing Sale",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Invalid Sale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive Sale": {
+      "main": [
+        [
+          {
+            "node": "Normalize Sale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Sale": {
+      "main": [
+        [
+          {
+            "node": "Validate Sale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Existing Sale": {
+      "main": [
+        [
+          {
+            "node": "Sale Already Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sale Already Exists?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Register Sale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
